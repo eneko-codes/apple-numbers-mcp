@@ -1,0 +1,211 @@
+{
+  "manifest_version": "0.3",
+  "name": "apple-numbers-mcp",
+  "display_name": "Apple Numbers",
+  "version": "1.0.0",
+  "description": "Read, edit, save, export and print Apple Numbers spreadsheets: documents, sheets, tables, cell ranges and items, through the Numbers scripting dictionary",
+  "long_description": "A local MCP server written in Swift that gives Claude access to the Numbers app on this Mac through Apple events, the only interface Numbers offers a program, and nothing else.\n\nNumbers must be running; this server never launches it. The grant appears under System Settings → Privacy & Security → Automation, and the app may show as \"Numbers Creator Studio\" there.\n\nNumbers has no library: it only knows the documents open right now. The tools cover documents (open, create from a template, save, close, export, passwords, printing), windows, sheets, tables, cell ranges (read, write, format, clear, merge, unmerge), sorting and transposing, rows and columns, and the items on a sheet. Names are the ones in Numbers' scripting dictionary.\n\nEvery result says which document, sheet and table it acted on, by name beside their numbers. A tool that closes, saves, prints, deletes, removes, clears, overwrites, merges, sorts or discards content, or that sets or removes a password, takes expected_name (the document's name, or the sheet's or the table's name when deleting one) and confirm=true, and does nothing when the name differs. Nothing is overwritten by save or export when the destination exists.\n\nEvery result is bounded: listings come a page at a time, and the first lines of a result say what it left out and the exact arguments for the rest. Cells cost one Apple event each: numbers_read_range reads at most 2000 cells a page, numbers_write_range takes at most 500 cells, and both stop after 60 seconds and say how far they got. A call not finished after 120 seconds is abandoned, though an Apple event already sent may still take effect.\n\nNumbers opens, saves and exports the files itself; this server passes it access to ~/Downloads for saving and exporting and to ~/Desktop, ~/Documents and ~/Code for opening, and checks before it asks that paths are free and afterwards that files landed. It keeps a log of its calls, without their text, in ~/Library/Logs/codes.eneko.mcp/.\n\nNot affiliated with or endorsed by Apple Inc.",
+  "author": {
+    "name": "eneko-codes",
+    "url": "https://github.com/eneko-codes"
+  },
+  "homepage": "https://github.com/eneko-codes/apple-numbers-mcp",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/eneko-codes/apple-numbers-mcp"
+  },
+  "license": "MIT",
+  "icon": "icon.png",
+  "keywords": [
+    "numbers",
+    "apple events",
+    "macos",
+    "spreadsheet",
+    "tables"
+  ],
+  "server": {
+    "type": "binary",
+    "entry_point": "server/apple-numbers-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/server/apple-numbers-mcp",
+      "args": [],
+      "env": {}
+    }
+  },
+  "tools": [
+    {
+      "name": "numbers_status",
+      "description": "Checks whether Numbers is installed and running and whether macOS lets this server control it, without showing a permission dialog and without sending Numbers an Apple event."
+    },
+    {
+      "name": "numbers_list_documents",
+      "description": "Lists the documents open in Numbers, through its document elements. A file that is not open is not listed: Numbers has no library."
+    },
+    {
+      "name": "numbers_get_document",
+      "description": "Reads one open document's properties, its template and its active sheet."
+    },
+    {
+      "name": "numbers_list_templates",
+      "description": "Lists the templates Numbers offers for new documents, through its template elements."
+    },
+    {
+      "name": "numbers_create_document",
+      "description": "Makes a new unsaved document in Numbers: from the default template when neither 'documentTemplate' nor 'withData' is given, otherwise from that template or that template file. Numbers names it by itself and may rename it within seconds, so the name in the result may be out of date a few seconds later; an expected_name that no longer matches is refused with the present name. Numbers saves a new document into iCloud Drive by itself within seconds, whether or not it is ever saved through this server, and nothing here can delete that file."
+    },
+    {
+      "name": "numbers_open_document",
+      "description": "Opens the Numbers file at 'file' as a document in Numbers. A password-protected file makes Numbers show its own prompt, which this server cannot answer; the call waits 45 seconds for someone to answer it. Closing the document with numbers_close_document undoes it."
+    },
+    {
+      "name": "numbers_save_document",
+      "description": "Saves one open document: in its own file, which it overwrites, or, with 'in', in a new file there, which must be in ~/Downloads, end in .numbers and sit in a folder that exists (this server makes none). With 'in' a document nobody has saved yet moves to the new file and becomes an ordinary document; an ordinary document, and a draft Numbers already autosaved into iCloud Drive, stay where they are and a copy is written there. A file written at 'in' is checked afterwards, and the unsaved-draft mark macOS puts on a copy of a draft is removed so that a later plain save works. Numbers can report a save it did not make, so the file is checked in both cases. If Numbers itself fails to write, it may show an alert (\"The document could not be autosaved\") that someone has to dismiss."
+    },
+    {
+      "name": "numbers_close_document",
+      "description": "Closes one open document in Numbers. With saving=yes it saves in place first; with saving=no its unsaved changes are discarded. Closing cannot be undone from here."
+    },
+    {
+      "name": "numbers_export_document",
+      "description": "Exports one open document to a new file in the format given, with the options given, and checks afterwards that the file landed. The document itself is not changed. CSV with several tables may write a folder: that is not verified. A password is only requested of Numbers: this server does not open the exported file, so that it is protected is not verified."
+    },
+    {
+      "name": "numbers_set_password",
+      "description": "Sets a password on one open document, so that opening it asks for it, then reads passwordProtected back. With savingInKeychain Numbers also keeps the password in the user's keychain. A password lost cannot be recovered here."
+    },
+    {
+      "name": "numbers_remove_password",
+      "description": "Removes the password from one open document, which leaves it unprotected, then reads passwordProtected back."
+    },
+    {
+      "name": "numbers_print_document",
+      "description": "Prints one open document with Numbers' print command. Without printDialog the job goes at once to Numbers' default printer; a print job cannot be recalled from here."
+    },
+    {
+      "name": "numbers_list_windows",
+      "description": "Lists Numbers' windows, through its window elements. Windows are what is on the user's screen."
+    },
+    {
+      "name": "numbers_update_window",
+      "description": "Sets the properties given on one of Numbers' windows, then reads them back. This moves what is on the user's screen; setting the old values undoes it."
+    },
+    {
+      "name": "numbers_list_sheets",
+      "description": "Lists the sheets of one open document, with the number of each kind of element on each."
+    },
+    {
+      "name": "numbers_create_sheet",
+      "description": "Adds a sheet at the end of a document, optionally named, and checks that the sheet count grew. Deleting the sheet undoes it."
+    },
+    {
+      "name": "numbers_update_sheet",
+      "description": "Sets a sheet's name and/or makes it the document's active sheet, then reads both back. Renaming it again or activating the other sheet undoes it."
+    },
+    {
+      "name": "numbers_delete_sheet",
+      "description": "Deletes a sheet with everything on it, then checks that it is gone. The sheets after it move down one number. It cannot be undone from here."
+    },
+    {
+      "name": "numbers_list_tables",
+      "description": "Lists the tables of one sheet."
+    },
+    {
+      "name": "numbers_get_table",
+      "description": "Reads one table's properties. It reads no cell. selectionRange is what the person has selected in Numbers at this moment."
+    },
+    {
+      "name": "numbers_create_table",
+      "description": "Adds a table to a sheet with the properties given, then reads the table back and fails if Numbers made another. Deleting the table undoes it."
+    },
+    {
+      "name": "numbers_update_table",
+      "description": "Changes a table's name, sizes, filtered, headerRowsFrozen, headerColumnsFrozen, locked, position, width or height, then reads them back. Lowering rowCount or columnCount discards the rows or columns cut off with their cells, and cannot be undone from here. It replaces or discards content, so it needs expected_name (the document's name) and confirm=true."
+    },
+    {
+      "name": "numbers_delete_table",
+      "description": "Deletes a table with its cells, then checks that it is gone. It cannot be undone from here."
+    },
+    {
+      "name": "numbers_sort_table",
+      "description": "Sorts the rows of a table by one column, ascending unless told otherwise. Rows are counted from the table's first row, header rows included (headerRowCount of the table says how many there are): with one header row, the first row below it is row 2. With no 'inRows' Numbers is sent no row range and decides which rows move: in Pages, which shares Numbers' scripting framework, one header row stayed in place when every row was sorted, but that was not run against Numbers, and a sort with several header rows or with 'inRows' is not verified in either, so pass 'inRows' starting at the first row below the header rows (with one header row and columns A to C, \"A2:C20\") to leave the header rows out of the sort. Afterwards, when the sorted column holds numbers, they are read back and checked to be in order. The order the rows had is not kept by this server. It replaces or discards content, so it needs expected_name (the document's name) and confirm=true."
+    },
+    {
+      "name": "numbers_transpose_table",
+      "description": "Swaps a table's rows and columns, then checks the sizes swapped. Header rows and columns are swapped with the rest. Transposing again undoes it."
+    },
+    {
+      "name": "numbers_read_range",
+      "description": "Reads a range of one table, 50 rows to a page (at most 200 rows, 2000 cells and 100 columns), one Apple event per row for each property of value, formattedValue and formula; the format properties are read once for the whole range. Reading stops after 60 seconds. Rows are counted from the table's first row, header rows included (headerRowCount of the table says how many there are): with one header row, the first row below it is row 2."
+    },
+    {
+      "name": "numbers_write_range",
+      "description": "Writes a grid of values starting at the first cell of 'range', or filling it, at most 500 cells, 100 columns and 100000 characters of text, one Apple event per cell, stopping after 60 seconds and saying which cell it stopped before (stoppedAt). A text starting with = is a formula. Numbers reads a text that looks like a number or a date as one, so \"00123\" becomes the number 123 unless the cell's format is already text; it stores true as 1 and false as 0. Afterwards every cell written is read back and the first 20 that differ are listed, each text cut at 80 characters, with their total. What a cell held is replaced and this server keeps no copy of it. Rows are counted from the table's first row, header rows included (headerRowCount of the table says how many there are): with one header row, the first row below it is row 2. It replaces or discards content, so it needs expected_name (the document's name) and confirm=true."
+    },
+    {
+      "name": "numbers_format_range",
+      "description": "Sets the formatting properties given on every cell of a range, replacing the earlier formatting, then reads each back. Numbers converts colors between color profiles, so a color may read back changed by up to 2500 of 65535 in a channel: that is accepted, and the color read back is returned. Numbers has no decimals, currency code or menu entries to set. Setting the old values undoes it."
+    },
+    {
+      "name": "numbers_clear_range",
+      "description": "Clears the contents, formatting and style of every cell of a range, at most 2000 cells; the cells stay in the table. Afterwards every cell is checked to be empty. This server keeps no copy of what was there. It replaces or discards content, so it needs expected_name (the document's name) and confirm=true."
+    },
+    {
+      "name": "numbers_merge_range",
+      "description": "Merges the cells of a range into one, which drops the contents of all but one of them. Numbers has no property that shows a merge, so success means only that Numbers accepted the event. Unmerging splits the cells again but does not restore what was dropped. It replaces or discards content, so it needs expected_name (the document's name) and confirm=true."
+    },
+    {
+      "name": "numbers_unmerge_range",
+      "description": "Unmerges every merged cell in a range. Success means only that Numbers accepted the event. Merging them again undoes it."
+    },
+    {
+      "name": "numbers_add_row",
+      "description": "Adds 'count' rows above or below the row 'row', then checks the row count grew. Rows are counted from the table's first row, header rows included (headerRowCount of the table says how many there are): with one header row, the first row below it is row 2. Removing the rows undoes it."
+    },
+    {
+      "name": "numbers_add_column",
+      "description": "Adds 'count' columns before or after the column 'column', then checks the column count grew. Columns are counted from the table's first column, header columns included: A is 1, B is 2. Removing the columns undoes it."
+    },
+    {
+      "name": "numbers_update_row",
+      "description": "Sets the height of rows firstRow to lastRow (at most 100), then reads each back. Rows are counted from the table's first row, header rows included (headerRowCount of the table says how many there are): with one header row, the first row below it is row 2. The old heights are not kept; setting them again undoes it."
+    },
+    {
+      "name": "numbers_update_column",
+      "description": "Sets the width of columns firstColumn to lastColumn (at most 100), then reads each back. Columns are counted from the table's first column, header columns included: A is 1, B is 2. The old widths are not kept; setting them again undoes it."
+    },
+    {
+      "name": "numbers_remove_rows",
+      "description": "Removes rows firstRow to lastRow with their cells (at most 100), then checks the row count fell. Rows are counted from the table's first row, header rows included (headerRowCount of the table says how many there are): with one header row, the first row below it is row 2. It cannot be undone from here."
+    },
+    {
+      "name": "numbers_remove_columns",
+      "description": "Removes columns firstColumn to lastColumn with their cells (at most 100), then checks the column count fell. Columns are counted from the table's first column, header columns included: A is 1, B is 2. It cannot be undone from here."
+    },
+    {
+      "name": "numbers_list_items",
+      "description": "Lists the shapes, text items, lines, images, charts, groups, movies and audio clips directly on one sheet. Tables are not items here."
+    },
+    {
+      "name": "numbers_get_item",
+      "description": "Reads every property Numbers' dictionary gives the class of one item. backgroundFillType is read only."
+    },
+    {
+      "name": "numbers_create_item",
+      "description": "Adds a shape, text item, line, image or chart to a sheet with the properties given, then reads them back. Movies, audio clips, groups and tables cannot be created here. A shape's fill cannot be set, and a chart's data, type and title are not in Numbers' dictionary: none of them can be set or read here. Deleting the item undoes it."
+    },
+    {
+      "name": "numbers_update_item",
+      "description": "Sets the properties given on one item, then reads them back; a property left out stays as it is. Each class takes only its own: shape and text item position, width, height, locked, rotation, opacity, reflectionShowing, reflectionValue and objectText; line position, width, height, locked, startPoint, endPoint, rotation, reflectionShowing and reflectionValue; image position, width, height, locked, description, fileName, opacity, rotation, reflectionShowing and reflectionValue; movie the same frame plus fileName, movieVolume, opacity, rotation, reflectionShowing, reflectionValue and repetitionMethod; audio clip position, width, height, locked, fileName, clipVolume and repetitionMethod; chart position, width, height and locked; group position, width, height and rotation. A shape's fill cannot be set. This server keeps no copy of the old values. It replaces or discards content, so it needs expected_name (the document's name) and confirm=true."
+    },
+    {
+      "name": "numbers_delete_item",
+      "description": "Deletes one item from a sheet, then checks it is gone. The later items of its class move down one number. It cannot be undone from here."
+    }
+  ],
+  "compatibility": {
+    "claude_desktop": ">=0.10.0",
+    "platforms": [
+      "darwin"
+    ]
+  }
+}
