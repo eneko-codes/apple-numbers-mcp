@@ -149,8 +149,8 @@ struct NumbersToolsTests {
             ("numbers_delete_item", ["id": "D1", "sheet": 1, "class": "shape", "index": 1, "expected_name": "Budget"]),
             ("numbers_clear_range", withAddress(["range": "A1", "expected_name": "Budget"])),
             ("numbers_merge_range", withAddress(["range": "A1:B2", "expected_name": "Budget"])),
-            ("numbers_remove_rows", withAddress(["firstRow": 2, "expected_name": "Budget"])),
-            ("numbers_remove_columns", withAddress(["firstColumn": 2, "expected_name": "Budget"])),
+            ("numbers_delete_rows", withAddress(["firstRow": 2, "expected_name": "Budget"])),
+            ("numbers_delete_columns", withAddress(["firstColumn": 2, "expected_name": "Budget"])),
             ("numbers_print_document", ["id": "D1", "expected_name": "Budget"]),
             ("numbers_write_range", withAddress(["range": "A1", "values": [[1]], "expected_name": "Budget"])),
             ("numbers_sort_table", withAddress(["by": 1, "expected_name": "Budget"])),
@@ -259,7 +259,7 @@ struct NumbersToolsTests {
         #expect(over.isError)
         let exact = await call("numbers_update_row", ["id": "D1", "sheet": 1, "table": 1, "firstRow": 1, "lastRow": 100, "height": 20], store: store)
         #expect(!exact.isError)
-        let added = await call("numbers_add_row", ["id": "D1", "sheet": 1, "table": 1, "row": 1, "side": "below", "count": 80], store: store)
+        let added = await call("numbers_create_row", ["id": "D1", "sheet": 1, "table": 1, "row": 1, "side": "below", "count": 80], store: store)
         #expect(added.text.hasPrefix("count=80 is outside 1–50; 50 was used."))
     }
 

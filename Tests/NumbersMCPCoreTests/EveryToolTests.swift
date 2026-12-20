@@ -56,12 +56,12 @@ private let mainPaths: [MainPath] = [
     MainPath(tool: "numbers_unmerge_range", arguments: plus(address, ["range": "A1:B2"]), operation: .unmergeRange),
     MainPath(tool: "numbers_sort_table", arguments: plus(address, plus(["by": 1], named)), operation: .sortTable),
     MainPath(tool: "numbers_transpose_table", arguments: address, operation: .transposeTable),
-    MainPath(tool: "numbers_add_row", arguments: plus(address, ["row": 1, "side": "below"]), operation: .addRows),
-    MainPath(tool: "numbers_add_column", arguments: plus(address, ["column": 1, "side": "after"]), operation: .addColumns),
+    MainPath(tool: "numbers_create_row", arguments: plus(address, ["row": 1, "side": "below"]), operation: .addRows),
+    MainPath(tool: "numbers_create_column", arguments: plus(address, ["column": 1, "side": "after"]), operation: .addColumns),
     MainPath(tool: "numbers_update_row", arguments: plus(address, ["firstRow": 1, "height": 20]), operation: .updateRows),
     MainPath(tool: "numbers_update_column", arguments: plus(address, ["firstColumn": 1, "width": 80]), operation: .updateColumns),
-    MainPath(tool: "numbers_remove_rows", arguments: plus(address, plus(["firstRow": 2], named)), operation: .removeRows),
-    MainPath(tool: "numbers_remove_columns", arguments: plus(address, plus(["firstColumn": 2], named)), operation: .removeColumns),
+    MainPath(tool: "numbers_delete_rows", arguments: plus(address, plus(["firstRow": 2], named)), operation: .removeRows),
+    MainPath(tool: "numbers_delete_columns", arguments: plus(address, plus(["firstColumn": 2], named)), operation: .removeColumns),
     MainPath(tool: "numbers_create_item", arguments: plus(sheet, ["class": "shape"]), operation: .createItem),
     MainPath(tool: "numbers_update_item", arguments: plus(sheet, plus(["class": "shape", "index": 1, "opacity": 50], named)), operation: .updateItem),
     MainPath(tool: "numbers_delete_item", arguments: plus(sheet, plus(["class": "shape", "index": 1], named)), operation: .deleteItem),
@@ -573,13 +573,13 @@ struct StructureToolTests {
     @Test("Columns are added before or after a column, counted into 1–50")
     func addColumn() async throws {
         let store = FakeNumbersStore()
-        let result = await call("numbers_add_column", plus(address, ["column": 3, "side": "before", "count": 80]), store: store)
+        let result = await call("numbers_create_column", plus(address, ["column": 3, "side": "before", "count": 80]), store: store)
         #expect(result.text.hasPrefix("count=80 is outside 1–50; 50 was used."))
         let sent = try #require(store.calls.first)
         #expect(sent.arguments["column"] == .int(3) && sent.arguments["side"] == .string("before") && sent.arguments["count"] == .int(50))
-        let wrongSide = await call("numbers_add_column", plus(address, ["column": 3, "side": "above"]), store: store)
-        let beyond = await call("numbers_add_column", plus(address, ["column": 1001, "side": "after"]), store: store)
-        let zero = await call("numbers_add_column", plus(address, ["column": 0, "side": "after"]), store: store)
+        let wrongSide = await call("numbers_create_column", plus(address, ["column": 3, "side": "above"]), store: store)
+        let beyond = await call("numbers_create_column", plus(address, ["column": 1001, "side": "after"]), store: store)
+        let zero = await call("numbers_create_column", plus(address, ["column": 0, "side": "after"]), store: store)
         #expect(wrongSide.isError && beyond.isError && zero.isError)
         #expect(store.calls.count == 1)
     }

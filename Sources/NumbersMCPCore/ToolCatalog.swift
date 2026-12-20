@@ -515,7 +515,7 @@ public enum ToolCatalog {
 
     static let lineTools: [Tool] = [
         tool(
-            "numbers_add_row", "Add rows",
+            "numbers_create_row", "Add rows",
             does: "Adds 'count' rows above or below the row 'row', then checks the row count grew. \(rowCounting) Removing the rows undoes it.",
             returns: "an object: added (how many), nextTo (such as \"row 3\"), side, rowCount and columnCount of the table after the change; and \(placeReference).",
             refuses: "a row the table does not have.",
@@ -526,7 +526,7 @@ public enum ToolCatalog {
             ]),
             required: ["id", "sheet", "table", "row", "side"], effect: .create, on: "row"),
         tool(
-            "numbers_add_column", "Add columns",
+            "numbers_create_column", "Add columns",
             does: "Adds 'count' columns before or after the column 'column', then checks the column count grew. \(columnCounting) Removing the columns undoes it.",
             returns: "an object: added (how many), nextTo (such as \"column 3\"), side, rowCount and columnCount of the table after the change; and \(placeReference).",
             refuses: "a column the table does not have.",
@@ -561,7 +561,7 @@ public enum ToolCatalog {
             required: ["id", "sheet", "table", "firstColumn", "width"], effect: .update, on: "column", destructive: true, idempotent: true,
             unconfirmedBecause: "Only the width of columns is set, a layout edit with no content lost. No tool here reads the old width, so it can be set back only if the caller knows it."),
         tool(
-            "numbers_remove_rows", "Remove rows",
+            "numbers_delete_rows", "Remove rows",
             does: "Removes rows firstRow to lastRow with their cells (at most \(Configuration.maximumLinesPerCall)), then checks the row count fell. \(rowCounting) It cannot be undone from here.",
             returns: "an object: removed (such as \"rows 2–4\"), rowCount and columnCount of the table after the removal; and \(placeReference).",
             refuses: "a row the table does not have, a lastRow before firstRow, and \(nameRefusal).",
@@ -572,7 +572,7 @@ public enum ToolCatalog {
             ]),
             required: ["id", "sheet", "table", "firstRow", "expected_name", "confirm"], effect: .delete, on: "row"),
         tool(
-            "numbers_remove_columns", "Remove columns",
+            "numbers_delete_columns", "Remove columns",
             does: "Removes columns firstColumn to lastColumn with their cells (at most \(Configuration.maximumLinesPerCall)), then checks the column count fell. \(columnCounting) It cannot be undone from here.",
             returns: "an object: removed (such as \"columns 2–3\"), rowCount and columnCount of the table after the removal; and \(placeReference).",
             refuses: "a column the table does not have, a lastColumn before firstColumn, and \(nameRefusal).",
