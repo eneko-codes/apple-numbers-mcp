@@ -404,6 +404,33 @@ struct ReceiptTests {
         #expect(written.value.objectValue?["range"] == .string("B2"))
     }
 
+    @Test("A sort without inRows on a table with header rows says to pass inRows, and one without header rows says nothing")
+    func sortNote() async throws {
+        let plain = try await storeOf(tableConnection(rows: 5)).perform(.sortTable, request.merging(["column": 1, "direction": "ascending"]) { $1 })
+        #expect(plain.value.objectValue?["headerRows"] == nil)
+        let connection = tableConnection(rows: 5)
+        connection.answer("get \(Fixtures.table).NmHr", .integer(2))
+        let headed = try await storeOf(connection).perform(.sortTable, request.merging(["column": 1, "direction": "ascending"]) { $1 })
+        let note = try #require(headed.value.objectValue?["headerRows"]?.stringValue)
+        #expect(note.contains("inRows from row 3"), "\(note)")
+    }
+
+    @Test("Updating a table refuses a lower rowCount or columnCount, names the tool that removes them and changes nothing")
+    func updateNeverRemoves() async throws {
+        for (key, tool) in [("rowCount", "numbers_delete_rows"), ("columnCount", "numbers_delete_columns")] {
+            let connection = tableConnection(rows: 5)
+            let error = await thrown { _ = try await storeOf(connection).perform(.updateTable, request.merging(["properties": .object([key: 1])]) { $1 }) }
+            #expect((error as? ToolError)?.message.contains(tool) == true, "\(String(describing: error))")
+            #expect(connection.events.allSatisfy { $0.eventID != "setd" })
+        }
+    }
+
+    @Test("A range past the table says how rows and columns are counted")
+    func rangeCounting() async {
+        let error = await thrown { _ = try await storeOf(tableConnection(rows: 5)).perform(.readRange, request.merging(["firstRow": 1, "lastRow": 9, "firstColumn": 1, "lastColumn": 1, "limit": 10, "offset": 0, "properties": .array([.string("value")])]) { $1 }) }
+        #expect((error as? ToolError)?.message.contains("header rows and columns included") == true, "\(String(describing: error))")
+    }
+
     @Test("A table that was made but could not be read back says so, so that it is not made twice")
     func madeButUnread() async {
         let connection = FakeNumbersConnection()

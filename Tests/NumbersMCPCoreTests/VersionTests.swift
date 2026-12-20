@@ -37,7 +37,7 @@ struct VersionTests {
         let listed = try #require(try manifest()["tools"] as? [[String: Any]])
         let readme = try String(contentsOf: Self.root.appending(path: "README.md"), encoding: .utf8)
         for tool in ToolCatalog.all() {
-            let does = (tool.description ?? "").components(separatedBy: "\n\n")[0]
+            let does = tool.description ?? ""
             let entry = listed.first { $0["name"] as? String == tool.name }
             #expect(entry?["description"] as? String == does, "manifest: \(tool.name)")
             #expect(readme.contains("| `\(tool.name)` | \(does) |"), "README: \(tool.name)")

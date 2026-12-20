@@ -232,6 +232,17 @@ extension EventNumbersStore {
     func updateTable(_ request: Request) async throws -> StoreResult {
         let handle = try await tableOf(request)
         let properties = request.object("properties")
+        let (rows, columns) = try await sizes(handle.specifier)
+        if let smaller = properties["rowCount"]?.intValue, smaller < rows {
+            throw ToolError.badArgument(
+                name: "rowCount",
+                reason: "\(smaller) is fewer than the table's \(rows) rows, and updating never removes rows. Call numbers_delete_rows to remove rows with their cells.")
+        }
+        if let smaller = properties["columnCount"]?.intValue, smaller < columns {
+            throw ToolError.badArgument(
+                name: "columnCount",
+                reason: "\(smaller) is fewer than the table's \(columns) columns, and updating never removes columns. Call numbers_delete_columns to remove columns with their cells.")
+        }
         for (definition, value) in try tableAssignments(properties) {
             try await session.set(handle.specifier.property(definition.code), to: value)
         }

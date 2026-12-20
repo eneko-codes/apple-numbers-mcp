@@ -97,7 +97,7 @@ extension NumbersTools {
     }
 
     func updateTable(_ arguments: Arguments) async throws -> Reply {
-        var request = try tableAddress(arguments)
+        var request = try tableAddress(arguments, expecting: nil)
         let properties = try tableValues(arguments, extended: true)
         guard !properties.isEmpty else {
             throw ToolError.badArgument(name: "name", reason: "give at least one property to change")

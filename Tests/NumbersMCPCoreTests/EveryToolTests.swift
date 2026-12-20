@@ -47,7 +47,7 @@ private let mainPaths: [MainPath] = [
     MainPath(tool: "numbers_update_sheet", arguments: plus(sheet, ["name": "Plan"]), operation: .updateSheet),
     MainPath(tool: "numbers_delete_sheet", arguments: plus(sheet, sheetNamed), operation: .deleteSheet),
     MainPath(tool: "numbers_create_table", arguments: plus(sheet, ["name": "Costs"]), operation: .createTable),
-    MainPath(tool: "numbers_update_table", arguments: plus(address, plus(["name": "Costs"], named)), operation: .updateTable),
+    MainPath(tool: "numbers_update_table", arguments: plus(address, ["name": "Costs"]), operation: .updateTable),
     MainPath(tool: "numbers_delete_table", arguments: plus(address, tableNamed), operation: .deleteTable),
     MainPath(tool: "numbers_write_range", arguments: plus(address, plus(["range": "A1", "values": [[1, "a"]]], named)), operation: .writeRange),
     MainPath(tool: "numbers_format_range", arguments: plus(address, ["range": "A1:B2", "fontName": "Helvetica"]), operation: .formatRange),

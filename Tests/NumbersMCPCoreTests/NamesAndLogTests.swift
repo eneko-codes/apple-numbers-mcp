@@ -259,15 +259,4 @@ struct NamesAndLogTests {
         #expect(deletes[1].contains("\"effect\":\"delete\"") && deletes[1].contains("\"object\":\"table\""))
     }
 
-    @Test("Every tool that takes a row or a column number or a range says that header rows count")
-    func headerRowsAreSaid() {
-        for tool in ToolCatalog.all() {
-            let properties = tool.inputSchema.objectValue?["properties"]?.objectValue ?? [:]
-            guard properties.keys.contains(where: { ["range", "row", "firstRow", "column", "firstColumn", "by", "inRows"].contains($0) }) else { continue }
-            let words = (tool.description ?? "") + properties.values.compactMap { $0.objectValue?["description"]?.stringValue }.joined()
-            #expect(words.contains("header"), "\(tool.name)")
-        }
-        let sort = ToolCatalog.all().first { $0.name == "numbers_sort_table" }?.description ?? ""
-        #expect(sort.contains("not run against Numbers") && sort.contains("inRows"))
-    }
 }

@@ -154,7 +154,6 @@ struct NumbersToolsTests {
             ("numbers_print_document", ["id": "D1", "expected_name": "Budget"]),
             ("numbers_write_range", withAddress(["range": "A1", "values": [[1]], "expected_name": "Budget"])),
             ("numbers_sort_table", withAddress(["by": 1, "expected_name": "Budget"])),
-            ("numbers_update_table", withAddress(["rowCount": 5, "expected_name": "Budget"])),
             ("numbers_set_password", ["id": "D1", "password": "invented-secret", "expected_name": "Budget"]),
             ("numbers_remove_password", ["id": "D1", "password": "invented-secret", "expected_name": "Budget"]),
             ("numbers_save_document", ["id": "D1", "expected_name": "Budget"]),
@@ -170,17 +169,23 @@ struct NumbersToolsTests {
         #expect(store.calls.isEmpty)
     }
 
-    @Test("A table's size is lowered only with confirm, and an expected name is required for every change")
-    func lowering() async {
+    @Test("Updating a table never lowers its size, so it needs no confirmation and takes none")
+    func updateTableTakesNoConfirmation() async {
         let store = FakeNumbersStore()
         store.on(.updateTable) { _ in .object(["rowCount": 12]) }
-        let lower = await call("numbers_update_table", withAddress(["rowCount": 5, "expected_name": "Budget"]), store: store)
-        #expect(lower.isError && lower.text.contains("rows and columns removed by a lower rowCount or columnCount are discarded"))
-        let nameless = await call("numbers_update_table", withAddress(["rowCount": 12, "confirm": true]), store: store)
-        #expect(nameless.isError && nameless.text.contains("expected_name"))
-        let confirmed = await call("numbers_update_table", withNamedAddress(["rowCount": 5]), store: store)
-        #expect(!confirmed.isError)
-        #expect(store.calls.last?.arguments["expectedDocumentName"] == .string("Budget"))
+        let grown = await call("numbers_update_table", withAddress(["rowCount": 12]), store: store)
+        #expect(!grown.isError)
+        let named = await call("numbers_update_table", withAddress(["rowCount": 12, "expected_name": "Budget", "confirm": true]), store: store)
+        #expect(named.isError && named.text.contains("is not an argument of numbers_update_table"))
+    }
+
+    @Test("A new document's result says that Numbers renames it and saves it to iCloud Drive by itself")
+    func newDocumentNotice() async {
+        let store = FakeNumbersStore()
+        store.on(.createDocument) { _ in .object(["id": "D1", "name": "Untitled"]) }
+        let result = await call("numbers_create_document", [:], store: store)
+        #expect(!result.isError)
+        #expect(result.text.contains("rename it within seconds") && result.text.contains("iCloud Drive"), "\(result.text)")
     }
 
     @Test("A table property outside Numbers' own limits is moved and the first lines say so")
