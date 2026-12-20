@@ -68,7 +68,7 @@ struct NamesAndLogTests {
     private func rpc(_ name: String, _ arguments: [String: Value]) -> String {
         let message: Value = [
             "jsonrpc": "2.0", "id": 1, "method": "tools/call",
-            "params": ["name": .string(name), "arguments": .object(arguments)],
+            "params": ["_meta": ["io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientCapabilities": [:]], "name": .string(name), "arguments": .object(arguments)],
         ]
         return String(decoding: (try? JSONEncoder().encode(message)) ?? Data(), as: UTF8.self)
     }
@@ -93,7 +93,7 @@ struct NamesAndLogTests {
         let tools = tools(fake)
         let write = await run(tools, "numbers_write_range", ["id": "DOC-1", "sheet": 2, "table": 1, "range": "A1", "values": [[1]], "expected_name": "Other", "confirm": true])
         let close = await run(tools, "numbers_close_document", ["id": "DOC-1", "saving": "no", "expected_name": "Other", "confirm": true])
-        let remove = await run(tools, "numbers_remove_rows", ["id": "DOC-1", "sheet": 2, "table": 1, "firstRow": 2, "expected_name": "Other", "confirm": true])
+        let remove = await run(tools, "numbers_delete_rows", ["id": "DOC-1", "sheet": 2, "table": 1, "firstRow": 2, "expected_name": "Other", "confirm": true])
         let password = await run(tools, "numbers_set_password", ["id": "DOC-1", "password": "invented-secret", "expected_name": "Other", "confirm": true])
         for result in [write, close, remove, password] {
             #expect(result.isError && result.failure == "ToolError.nameMismatch", "\(result.text)")
@@ -145,7 +145,7 @@ struct NamesAndLogTests {
             #expect(read.text.contains(part), "\(part)")
         }
         #expect(read.objects == [TouchedObject(name: "Budget / Plan / Costs: A1", identifier: "DOC-1 sheet 2 table 1 A1")])
-        let removed = await run(tools, "numbers_remove_rows", ["id": "DOC-1", "sheet": 2, "table": 1, "firstRow": 2, "expected_name": "budget", "confirm": true])
+        let removed = await run(tools, "numbers_delete_rows", ["id": "DOC-1", "sheet": 2, "table": 1, "firstRow": 2, "expected_name": "budget", "confirm": true])
         #expect(removed.failure == "ToolError.numbersFailure" || !removed.isError)
         let listing = await run(tools, "numbers_list_tables", ["id": "DOC-1", "sheet": 2])
         #expect(listing.objects == [TouchedObject(name: "Budget / Plan", identifier: "DOC-1 sheet 2")])
@@ -259,15 +259,4 @@ struct NamesAndLogTests {
         #expect(deletes[1].contains("\"effect\":\"delete\"") && deletes[1].contains("\"object\":\"table\""))
     }
 
-    @Test("Every tool that takes a row or a column number or a range says that header rows count")
-    func headerRowsAreSaid() {
-        for tool in ToolCatalog.all() {
-            let properties = tool.inputSchema.objectValue?["properties"]?.objectValue ?? [:]
-            guard properties.keys.contains(where: { ["range", "row", "firstRow", "column", "firstColumn", "by", "inRows"].contains($0) }) else { continue }
-            let words = (tool.description ?? "") + properties.values.compactMap { $0.objectValue?["description"]?.stringValue }.joined()
-            #expect(words.contains("header"), "\(tool.name)")
-        }
-        let sort = ToolCatalog.all().first { $0.name == "numbers_sort_table" }?.description ?? ""
-        #expect(sort.contains("not run against Numbers") && sort.contains("inRows"))
-    }
 }

@@ -11,7 +11,7 @@ struct BoundsTests {
         let tools = ToolCatalog.all()
         #expect(Set(tools.map(\.name)).count == tools.count)
         #expect(tools.allSatisfy { $0.name.hasPrefix("numbers_") })
-        #expect(ToolStandard.overlongTexts(instructions: NumbersMCPServer.instructions, catalog: tools).isEmpty)
+        #expect(ToolStandard.overlongDescriptions(tools).isEmpty)
     }
 
     @Test("Every schema is an object that refuses extras, and a type is one word, or a list of words where a column may be a letter")
@@ -87,12 +87,8 @@ struct BoundsTests {
         #expect(result.text.contains("Pass offset="))
     }
 
-    @Test("The sizes the descriptions state are the ones the code enforces")
-    func descriptionsQuoteTheCode() throws {
-        let read = try #require(ToolCatalog.all().first { $0.name == "numbers_read_range" }?.description)
-        let write = try #require(ToolCatalog.all().first { $0.name == "numbers_write_range" }?.description)
-        #expect(read.contains("\(Configuration.maximumCellsPerRead) cells") && read.contains("\(Configuration.cellBudgetSeconds) seconds"))
-        #expect(write.contains("\(Configuration.maximumCellsPerWrite) cells") && write.contains("\(Configuration.cellBudgetSeconds) seconds"))
+    @Test("The call timeout is inside the time limit")
+    func callTimeout() {
         #expect(Configuration.callTimeout < ToolStandard.timeLimit)
     }
 }

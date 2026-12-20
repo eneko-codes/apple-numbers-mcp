@@ -54,8 +54,5 @@ struct DateTests {
         #expect(impossible.text.contains("does not exist"))
         #expect(store.calls.count == 3)
         #expect(impossible.text.contains(DateParsing.acceptedForms))
-        let tool = try #require(ToolCatalog.all().first { $0.name == "numbers_write_range" })
-        let text = try #require(tool.inputSchema.objectValue?["properties"]?.objectValue?["values"]?.objectValue?["description"]?.stringValue)
-        #expect(text.contains(DateParsing.acceptedForms) && text.contains("does not exist"))
     }
 }

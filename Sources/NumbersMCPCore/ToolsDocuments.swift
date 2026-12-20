@@ -88,7 +88,11 @@ extension NumbersTools {
             }
             request["templatePath"] = .string(file)
         }
-        return reply(try await call(.createDocument, request), notices: arguments.notices)
+        return reply(
+            try await call(.createDocument, request),
+            notices: arguments.notices + [
+                "Numbers names a new document by itself and may rename it within seconds: take the name from numbers_list_documents. It also saves the document into iCloud Drive within seconds, and this server cannot delete that file."
+            ])
     }
 
     func openDocument(_ arguments: Arguments) async throws -> Reply {

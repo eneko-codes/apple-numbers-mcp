@@ -39,7 +39,7 @@ extension EventNumbersStore {
             throw ToolError.badArgument(
                 name: "range",
                 reason:
-                    "The range reaches row \(bounds.lastRow) and column \(bounds.lastColumn), and the table has \(rows) rows and \(columns) columns."
+                    "The range reaches row \(bounds.lastRow) and column \(bounds.lastColumn), and the table has \(rows) rows and \(columns) columns. Rows and columns are counted from the table's first row and column, header rows and columns included."
             )
         }
         return (rows, columns)
@@ -341,12 +341,17 @@ extension EventNumbersStore {
             }
             if checked { verification = "The numbers of the sorted column read back in order." }
         }
+        var answer: [String: Value] = [
+            "by": .string(RangeAddress.columnLetters(column)), "direction": .string(descending ? "descending" : "ascending"),
+            "rows": .string(request.has("firstRow") ? "rows \(firstRow)–\(lastRow)" : "every row"),
+            "verification": .string(verification),
+        ]
+        if headers > 0, !request.has("firstRow") {
+            answer["headerRows"] = .string(
+                "The table has \(headers) header rows and Numbers was sent no row range, so it decided which rows moved. To sort only the rows below the header rows, pass inRows from row \(headers + 1).")
+        }
         return done(
-            .object([
-                "by": .string(RangeAddress.columnLetters(column)), "direction": .string(descending ? "descending" : "ascending"),
-                "rows": .string(request.has("firstRow") ? "rows \(firstRow)–\(lastRow)" : "every row"),
-                "verification": .string(verification),
-            ]),
+            .object(answer),
             Place(handle, detail: "by column \(RangeAddress.columnLetters(column))"), request: request)
     }
 
