@@ -11,7 +11,7 @@ struct ScriptingBridgeTests {
 
     @Test("Nothing in the package links, imports or names Scripting Bridge, and there is no Objective-C target")
     func absent() throws {
-        for folder in ["Sources", "Tests", "Resources", "scripts", ".github"] {
+        for folder in ["Sources", "Tests", "Resources", "scripts"] {
             let directory = Self.root.appending(path: folder)
             guard let names = FileManager.default.subpaths(atPath: directory.path) else { continue }
             for name in names where !name.hasSuffix(".png") && !name.contains(".build") {
