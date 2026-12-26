@@ -123,7 +123,7 @@ extension NumbersTools {
     }
 
     func saveDocument(_ arguments: Arguments) async throws -> Reply {
-        let requested = try arguments.path("in")
+        let requested = try arguments.path("in", forNewFile: true)
         var address = try documentAddress(arguments)
         let current = try await call(.getDocument, address)
         let record = current.value.objectValue ?? [:]
@@ -210,7 +210,7 @@ extension NumbersTools {
 
     func exportDocument(_ arguments: Arguments) async throws -> Reply {
         var request = try documentAddress(arguments, expecting: nil)
-        let destination = try arguments.requiredPath("to")
+        let destination = try arguments.requiredPath("to", forNewFile: true)
         try requireNewFileInDownloads(destination, argument: "to")
         let format = try arguments.requiredChoice("as", among: ToolCatalog.exportFormats)
         let expected = ToolCatalog.exportExtensions[format] ?? ""

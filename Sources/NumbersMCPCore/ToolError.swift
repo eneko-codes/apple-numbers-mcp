@@ -19,6 +19,7 @@ public enum ToolError: Error, Equatable {
     case unknownArgument(name: String, tool: String, taken: [String])
     case timedOut(seconds: Int, changes: Bool)
     case numbersFailure(String)
+    case aliasNotFollowed(FinderAlias.Problem)
 
     static let candidateCount = 8
     public static let numbersTextWidth = 500
@@ -124,6 +125,9 @@ public enum ToolError: Error, Equatable {
             return changes
                 ? cause + " An Apple event already sent cannot be recalled, so the change may still take effect: read it back before repeating it."
                 : cause + " A read changes nothing; narrow the range or the page and try again."
+
+        case .aliasNotFollowed(let problem):
+            return problem.localizedDescription
 
         case .numbersFailure(let detail):
             return detail
