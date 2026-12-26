@@ -8,7 +8,7 @@ public enum ToolError: Error, Equatable {
     case nameMismatch(subject: String, expected: String, present: String)
     case templateNotFound(identifiers: [String])
     case unreadablePath(path: String, code: Int32)
-    case folderNotPassedOn(argument: String, path: String, writing: Bool)
+    case folderNotPassedOn(argument: String, path: String?, writing: Bool)
     case numbersCouldNotWrite(number: Int, path: String)
     case noSuch(thing: String, number: Int, existing: Int)
     case confirmationRequired(tool: String, acknowledges: String)
@@ -19,6 +19,7 @@ public enum ToolError: Error, Equatable {
     case unknownArgument(name: String, tool: String, taken: [String])
     case timedOut(seconds: Int, changes: Bool)
     case numbersFailure(String)
+    case aliasNotFollowed(FinderAlias.Problem)
 
     static let candidateCount = 8
     public static let numbersTextWidth = 500
@@ -66,15 +67,16 @@ public enum ToolError: Error, Equatable {
                 """
 
         case .folderNotPassedOn(let argument, let path, let writing):
+            let got = path.map { "Got '\(ToolStandard.echo($0))'. " } ?? ""
             return writing
                 ? """
                 '\(argument)' must be a new file in ~/Downloads, such as "~/Downloads/Budget.pdf": Numbers can write only where this \
-                server can pass its access on, and macOS lets it pass on ~/Downloads only. Got '\(ToolStandard.echo(path))'. \
+                server can pass its access on, and macOS lets it pass on ~/Downloads only. \(got)\
                 Nothing was sent to Numbers.
                 """
                 : """
                 '\(argument)' must be in ~/Desktop, ~/Documents, ~/Downloads or ~/Code: Numbers can read only where this server \
-                can pass its access on. Got '\(ToolStandard.echo(path))'. Nothing was sent to Numbers.
+                can pass its access on. \(got)Nothing was sent to Numbers.
                 """
 
         case .numbersCouldNotWrite(let number, let path):
@@ -124,6 +126,9 @@ public enum ToolError: Error, Equatable {
             return changes
                 ? cause + " An Apple event already sent cannot be recalled, so the change may still take effect: read it back before repeating it."
                 : cause + " A read changes nothing; narrow the range or the page and try again."
+
+        case .aliasNotFollowed(let problem):
+            return problem.localizedDescription
 
         case .numbersFailure(let detail):
             return detail
