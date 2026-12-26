@@ -24,7 +24,7 @@
 - `NumbersTools.run` checks the schema's required arguments and `confirm` before it asks whether Numbers is running. `confirm` is acknowledged in words taken from the schema (`ToolCatalog.acknowledgement`).
 - `NumbersTools.failure` drops every error text Numbers gives when the call carries a `password`, because Numbers can echo what it was given.
 - `FileInspector` is the only file access: `stat`, `lstat` and `listxattr`, and `removexattr` for the draft mark of a copy saved in `~/Downloads`. It never opens, reads or writes a file's content. A path Numbers may use is decided by `AccessFolders`, before any event.
-- `FinderAlias.swift` follows Finder aliases in `Arguments.path`, before the folder check: an original outside the folders of that argument counts as unreadable, and a new file's own name is never followed.
+- `FinderAlias.swift` follows Finder aliases in `Arguments.path`, before the folder check: an original outside Desktop, Documents, Downloads and Code counts as unreadable, and a new file's own name is never followed.
 - Unread file attributes are reported as `Not verified`, never guessed.
 
 ## Recorded about Numbers' behaviour
