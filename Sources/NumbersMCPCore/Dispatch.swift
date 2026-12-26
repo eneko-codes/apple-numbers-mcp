@@ -212,7 +212,8 @@ public struct NumbersTools: ToolHandler {
 
     func requireNewFileInDownloads(_ path: String, argument: String) throws {
         guard access.isInside(path, of: access.downloads) else {
-            throw ToolError.folderNotPassedOn(argument: argument, path: path, writing: true)
+            let followed = FinderAlias.trail?.notices.isEmpty == false
+            throw ToolError.folderNotPassedOn(argument: argument, path: followed ? nil : path, writing: true)
         }
     }
 
