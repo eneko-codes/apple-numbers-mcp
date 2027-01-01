@@ -69,13 +69,10 @@ struct VersionTests {
             "com.apple.security.app-sandbox", "com.apple.security.automation.apple-events",
             "com.apple.security.temporary-exception.apple-events",
             "com.apple.security.temporary-exception.files.home-relative-path.read-write",
-            "com.apple.security.temporary-exception.files.home-relative-path.read-only",
-            "com.apple.security.files.downloads.read-write",
+            "com.apple.security.files.user-selected.read-write", "com.apple.security.files.bookmarks.app-scope",
         ])
-        #expect(entitlements["com.apple.security.temporary-exception.files.home-relative-path.read-only"] as? [String] == ["/Desktop/", "/Documents/", "/Code/"])
-        #expect(entitlements["com.apple.security.files.downloads.read-write"] as? Bool == true)
         #expect(entitlements["com.apple.security.temporary-exception.files.home-relative-path.read-write"] as? [String] == ["/Library/Logs/codes.eneko.mcp/"])
-        #expect(Set(info.keys.filter { $0.hasSuffix("UsageDescription") }) == ["NSAppleEventsUsageDescription", "NSDesktopFolderUsageDescription", "NSDocumentsFolderUsageDescription", "NSDownloadsFolderUsageDescription"])
+        #expect(Set(info.keys.filter { $0.hasSuffix("UsageDescription") }) == ["NSAppleEventsUsageDescription"])
     }
 
     @Test("The package declares no third-party dependency")

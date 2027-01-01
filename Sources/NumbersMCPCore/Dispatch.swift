@@ -9,16 +9,16 @@ struct Reply: Sendable {
 public struct NumbersTools: ToolHandler {
     let store: any NumbersStore
     let files: any FileInspector
-    let access: AccessFolders
+    let folders: ChosenFolders
     let timeout: Duration
 
     public init(
-        store: any NumbersStore, files: any FileInspector = LocalFileInspector(), access: AccessFolders = AccessFolders(),
+        store: any NumbersStore, files: any FileInspector = LocalFileInspector(), folders: ChosenFolders = .shared,
         timeout: Duration = Configuration.callTimeout
     ) {
         self.store = store
         self.files = files
-        self.access = access
+        self.folders = folders
         self.timeout = timeout
     }
 
@@ -156,6 +156,7 @@ public struct NumbersTools: ToolHandler {
         let fields: [String: Value] = [
             "availability": .string(String(describing: state)), "message": .string(ToolError.availabilityMessage(state)),
             "binary": .string(Self.binaryPath),
+            "folders": .string(folders.summary + " numbers_choose_folder lets the person choose one."),
             "limits": [
                 "listRowsPerPage": .int(Configuration.defaultListLimit),
                 "sheetsPerPage": .int(Configuration.defaultSheetLimit),
@@ -207,15 +208,10 @@ public struct NumbersTools: ToolHandler {
         return address
     }
 
-    func requireNewFileInDownloads(_ path: String, argument: String) throws {
-        guard access.isInside(path, of: access.downloads) else {
-            throw ToolError.folderNotPassedOn(argument: argument, path: path, writing: true)
-        }
-    }
-
-    func requireReadableFolder(_ path: String, argument: String) throws {
-        guard access.readable.contains(where: { access.isInside(path, of: $0) }) else {
-            throw ToolError.folderNotPassedOn(argument: argument, path: path, writing: false)
+    func requireChosenFolder(_ path: String, argument: String) throws {
+        let resolved = ChosenFolders.resolved(path)
+        guard folders.contains(resolved) else {
+            throw ToolError.outsideChosenFolders(argument: argument, refusal: folders.refusal(path: resolved, prefix: "numbers"))
         }
     }
 

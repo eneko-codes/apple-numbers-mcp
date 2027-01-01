@@ -94,7 +94,8 @@ struct EveryToolTests {
 
     @Test("Every tool of the catalogue has a main path here, and none that is not in it")
     func complete() {
-        #expect(Set(mainPaths.map(\.tool)) == Set(ToolCatalog.all().map(\.name)) && mainPaths.count == ToolCatalog.all().count)
+        let handled = ToolCatalog.all().map(\.name).filter { !$0.hasSuffix(ChosenFolders.toolSuffix) }
+        #expect(Set(mainPaths.map(\.tool)) == Set(handled) && mainPaths.count == handled.count)
     }
 
     @Test("Every tool's main path succeeds and reaches the store with its operation")

@@ -292,7 +292,7 @@ struct NumbersToolsTests {
         let noFolder = await save("/Users/user/Downloads/Missing/new.numbers")
         #expect(noFolder.isError && noFolder.text.contains("does not exist"))
         let elsewhere = await save("/Users/user/Documents/new.numbers")
-        #expect(elsewhere.failure == "ToolError.folderNotPassedOn" && elsewhere.text.contains("Nothing was sent to Numbers"))
+        #expect(elsewhere.failure == "ToolError.outsideChosenFolders" && elsewhere.text.contains("nothing was sent to Numbers"))
         #expect(store.calls.allSatisfy { $0.operation == .getDocument })
     }
 
@@ -445,7 +445,7 @@ struct NumbersToolsTests {
         #expect(LocalFileInspector().hasDraftMark(atPath: path + "-absent") == nil)
     }
 
-    @Test("An export needs the format's extension and a path in Downloads that does not exist, and the file must land")
+    @Test("An export needs the format's extension and a path in a chosen folder that does not exist, and the file must land")
     func exporting() async {
         let store = FakeNumbersStore()
         let wrongExtension = await call("numbers_export_document", ["id": "D1", "to": "/Users/user/Downloads/a.pdf", "as": "CSV"], store: store)
@@ -461,7 +461,7 @@ struct NumbersToolsTests {
         let done = await call("numbers_export_document", ["id": "D1", "to": "/Users/user/Downloads/new.pdf", "as": "PDF"], store: store, files: landing)
         #expect(!done.isError && done.text.contains("\"exported\":\"/Users/user/Downloads/new.pdf\"") && done.text.contains("\"protectedByPassword\":false"))
         let elsewhere = await call("numbers_export_document", ["id": "D1", "to": "/Users/user/Documents/new.pdf", "as": "PDF"], store: store, files: landing)
-        #expect(elsewhere.failure == "ToolError.folderNotPassedOn" && elsewhere.text.contains("~/Downloads"))
+        #expect(elsewhere.failure == "ToolError.outsideChosenFolders" && elsewhere.text.contains("numbers_choose_folder"))
     }
 
     @Test("Closing a document needs its name, confirm and saving, and saving=no is passed on")
@@ -505,7 +505,7 @@ struct NumbersToolsTests {
     func deadline() async {
         let gate = Gate()
         let store = HeldStore(gate: gate)
-        let tools = NumbersTools(store: store, files: FakeFiles(), access: AccessFolders(home: "/Users/user"), timeout: .milliseconds(20))
+        let tools = NumbersTools(store: store, files: FakeFiles(), folders: ChosenFolders(paths: ["/Users/user/Downloads"], canWrite: true), timeout: .milliseconds(20))
         let write = await tools.handle(ToolCall(name: "numbers_create_sheet", arguments: ["id": "D1"]))
         let read = await tools.handle(ToolCall(name: "numbers_list_documents"))
         await gate.release()

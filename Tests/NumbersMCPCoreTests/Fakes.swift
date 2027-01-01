@@ -86,7 +86,7 @@ func call(
     _ name: String, _ arguments: [String: Value] = [:], store: FakeNumbersStore = FakeNumbersStore(),
     files: any FileInspector = FakeFiles(), timeout: Duration = .seconds(5)
 ) async -> ToolResult {
-    let tools = NumbersTools(store: store, files: files, access: AccessFolders(home: "/Users/user"), timeout: timeout)
+    let tools = NumbersTools(store: store, files: files, folders: ChosenFolders(paths: ["/Users/user/Downloads"], canWrite: true), timeout: timeout)
     let output = await tools.handle(ToolCall(name: name, arguments: arguments)).withinTheStandard()
     return ToolResult(text: output.text, isError: output.isError, objects: output.objects, failure: output.failure, count: output.count)
 }

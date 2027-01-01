@@ -170,9 +170,10 @@ public enum ToolCatalog {
     }
 
     static let statusTools: [Tool] = [
+        ChosenFolders.tool(prefix: "numbers"),
         tool(
             "numbers_status", "Numbers availability",
-            does: "Checks whether Numbers is installed, running and controllable by this server.",
+            does: "Checks whether Numbers is installed, running and controllable by this server, and shows the chosen folders.",
             effect: .read, on: "application")
     ]
 
@@ -206,7 +207,7 @@ public enum ToolCatalog {
             required: ["file"], effect: .create, on: "document", idempotent: true),
         tool(
             "numbers_save_document", "Save a document",
-            does: "Saves one open document in its own file, or in a new file in Downloads.",
+            does: "Saves one open document in its own file, or in a new file in a chosen folder.",
             properties: [
                 "id": documentID, "expected_name": expectedName,
                 "in": string("Absolute path of the new .numbers file to save the document in; omitted, it is saved in its own file."),
