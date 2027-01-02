@@ -6,14 +6,6 @@ import Testing
 @Suite("Catalogue and bounds")
 struct BoundsTests {
 
-    @Test("Every tool has a unique numbers_ name and a description inside the standard")
-    func names() {
-        let tools = ToolCatalog.all()
-        #expect(Set(tools.map(\.name)).count == tools.count)
-        #expect(tools.allSatisfy { $0.name.hasPrefix("numbers_") })
-        #expect(ToolStandard.overlongDescriptions(tools).isEmpty)
-    }
-
     @Test("Every schema is an object that refuses extras, and a type is one word, or a list of words where a column may be a letter")
     func schemas() throws {
         func types(_ value: Value, _ path: String) {

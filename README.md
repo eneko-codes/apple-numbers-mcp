@@ -12,7 +12,7 @@ Not affiliated with or endorsed by Apple Inc.
 
 ## Tools
 
-Every result says which document, which sheet and which table it acted on, by its name beside its number or id. A tool that closes, saves, prints, deletes, removes, clears, overwrites, merges, sorts or discards content, or that sets or removes a password, takes `expected_name` and does nothing when it differs from the present name: the document's name, or the sheet's or the table's name when it deletes a sheet or a table. Such a tool also needs `confirm=true`; the tools that only read, make something new or change what can be set back (cell formatting, a row's height, a column's width, a table's name or size, a sheet's name, a window, unmerging, transposing). `numbers_update_table` refuses to lower `rowCount` or `columnCount`: `numbers_delete_rows` and `numbers_delete_columns` remove rows and columns do not. Rows and columns are counted from the table's first row and column, header rows and columns included: with one header row, the first row below it is row 2.
+Every result says which document, which sheet and which table it acted on, by its name beside its number or id. A tool that closes, saves, prints, deletes, removes, clears, overwrites, merges, sorts or discards content, or that sets or removes a password, takes `expected_name` and does nothing when it differs from the present name: the document's name, or the sheet's or the table's name when it deletes a sheet or a table. Such a tool also needs `confirm=true`; the tools that only read, make something new or change what can be set back (cell formatting, a row's height, a column's width, a table's name or size, a sheet's name, a window, unmerging, transposing) do not. `numbers_update_table` refuses to lower `rowCount` or `columnCount`: `numbers_delete_rows` and `numbers_delete_columns` remove rows and columns. Rows and columns are counted from the table's first row and column, header rows and columns included: with one header row, the first row below it is row 2.
 
 | Tool | What it does |
 |---|---|
@@ -75,8 +75,8 @@ Every call is logged, reads included, in `~/Library/Logs/codes.eneko.mcp/apple-n
 
 ### Requirements
 
-- macOS 27 or later, with Numbers installed
-- Swift 6.0+ and Xcode 27.2 to build
+- macOS 27.3 or later, with Numbers installed
+- Swift 6.0+ and Xcode 27.3 to build
 - A code-signing identity of your own, so that the permission survives a rebuild
 
 ### Build and install
@@ -96,8 +96,8 @@ The tests run against in-memory doubles: no test sends an Apple event or touches
 
 ## Known limits
 
-- Run against the real Numbers 16.0 (macOS 27.3, invented documents), before the file access described above: creating sheets, tables, shapes, charts and images; writing and reading cells with empty cells, formulas, dates of both seasons and plain days; currency format, alignments, font size and background; sort; deleting an item, a table and a sheet; save to a path; save in place; close with saving; open. Also, earlier, with the events sent another way: reading and writing numbers and text, formulas, sort, merge, unmerge, adding and removing rows and columns, transpose, clear, a table's name and sizes, passwords, export to CSV, Excel and PDF, and creating a document.
-- Not run with this build: merge, unmerge, clear, transpose, adding and removing rows and columns, passwords, export, print settings, `numbers_update_window`, text items, lines, `withData` of a new document.
+- Run against the real Numbers 16.0 (macOS 27.3, invented documents): creating sheets, tables, shapes, charts and images; writing and reading cells with empty cells, formulas, dates of both seasons and plain days; currency format, alignments, font size and background; sort; deleting an item, a table and a sheet; save to a path; save in place; close with saving; open. Numbers also carried out these commands when they were sent another way, not by this server's own events: reading and writing numbers and text, formulas, sort, merge, unmerge, adding and removing rows and columns, transpose, clear, a table's name and sizes, passwords, export to CSV, Excel and PDF, and creating a document.
+- Not run with this server's own events: merge, unmerge, clear, transpose, adding and removing rows and columns, passwords, export, print settings, `numbers_update_window`, text items, lines, `withData` of a new document.
 - Not run with a chosen folder: opening, saving and exporting there, and removing the draft mark there. Pages, which shares Numbers' scripting framework, failed to save and to export (-10000 on save, error 6 on export, an alert "The document could not be autosaved" left on screen) when its server held no file access, and worked with it; so any path outside the chosen folders is refused before Numbers is asked. That failure was not reproduced in Numbers.
 - Sort: it ran against Numbers, and what became of header rows was not recorded. In Pages one header row stayed in place when every row was sorted. `numbers_sort_table` therefore answers with a note, when the table has header rows and no `inRows` was given, that advises passing `inRows` from the first row below them; `inRows` and several header rows are not verified in either app.
 - Numbers renames a document nobody has saved by itself; `expected_name` ignores a trailing `.numbers` and the error for a mismatch gives the present name, so the caller can go on.
@@ -107,7 +107,7 @@ The tests run against in-memory doubles: no test sends an Apple event or touches
 - Dates: Numbers applies this Mac's offset of today to every date it shows, so a summer date written in winter is shown an hour early. Every cell date is converted on the way in and out. Measured in December 2026 with a time zone in winter time and one in summer time.
 - Colors: Numbers converts color profiles. Pure blue, 0, 0, 65535, read back as 7, 114, 65418. A color that reads back within 2500 per channel is accepted and the color read back is returned. A boolean is stored as 1 or 0.
 - A new document is the one the `make` reply names, because Numbers may reopen another document at the same moment.
-- Reading or writing a range is one Apple event per cell property, so a call is bounded by the number of cells and by a time budget that ends it with a notice saying where to continue.
+- Reading a range is one Apple event per row for each property, and writing one is an Apple event per cell and two more per row to read it back, so a call is bounded by the number of cells and by a time budget that ends it with a notice saying where to continue.
 - A merge has no property that shows it, so `numbers_merge_range` and `numbers_unmerge_range` report only that Numbers accepted the event. A merge across a header and the body is refused by Numbers.
 - Not in Numbers' dictionary, so no tool: chart data and type, cell borders, conditional formatting, comments, filter rules, categories, pivot tables, a shape's fill, creating movies, audio clips and groups, and decimals, currency code or menu entries of a cell format.
 
