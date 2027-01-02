@@ -45,7 +45,7 @@
 
 ## Sandbox
 
-- Measured on the real Pages (macOS 27.3), not on Numbers: with no file entitlement, `save` to a path answered -10000 and `export` error 6, no file appeared, nothing was asked, and the app was left with a modal alert, "The document could not be autosaved. Your most recent changes might be lost.", with an OK button. With the former access to `/` the same calls worked. The app can use only a path whose access this server can pass on.
+- Measured on the real Pages (macOS 27.3), not on Numbers: with no file entitlement, `save` to a path answered -10000 and `export` error 6, no file appeared, nothing was asked, and the app was left with a modal alert, "The document could not be autosaved. Your most recent changes might be lost.", with an OK button. With file access the same calls worked. The app can use only a path whose access this server can pass on.
 - The entitlements are the App Sandbox, Apple events to `com.apple.Numbers`, the folders the person chooses (`files.user-selected.read-write` and `files.bookmarks.app-scope`) and the log folder. No code or entitlement names a folder of the person's: `ChosenFolders` opens the panel, keeps the bookmarks and reopens them.
 - Every path given to a tool must be inside a chosen folder, with links resolved (`requireChosenFolder`), and a destination must also be new. Any other path is refused before an event is sent, so Numbers is never left with the alert.
 - A save in the document's own file is not held to the chosen folders. Measured with the sandboxed signature: `stat` and `listxattr` answer outside them too, so the check before and after still works. That Numbers saves such a document in place: not verified.

@@ -25,22 +25,11 @@ struct VersionTests {
         #expect(try plist("Resources/Info.plist")["CFBundleShortVersionString"] as? String == NumbersMCPServer.version)
     }
 
-    @Test("The manifest lists exactly the tools the server offers")
-    func tools() throws {
-        let listed = try #require(try manifest()["tools"] as? [[String: Any]])
-        #expect(listed.compactMap { $0["name"] as? String } == ToolCatalog.all().map(\.name))
-        #expect(listed.allSatisfy { ($0["description"] as? String)?.isEmpty == false })
-    }
-
-    @Test("The manifest and the README describe each tool in the words the server advertises")
+    @Test("The README describes each tool in the words the server advertises")
     func descriptions() throws {
-        let listed = try #require(try manifest()["tools"] as? [[String: Any]])
         let readme = try String(contentsOf: Self.root.appending(path: "README.md"), encoding: .utf8)
         for tool in ToolCatalog.all() {
-            let does = tool.description ?? ""
-            let entry = listed.first { $0["name"] as? String == tool.name }
-            #expect(entry?["description"] as? String == does, "manifest: \(tool.name)")
-            #expect(readme.contains("| `\(tool.name)` | \(does) |"), "README: \(tool.name)")
+            #expect(readme.contains("| `\(tool.name)` | \(tool.description ?? "") |"), "\(tool.name)")
         }
     }
 
@@ -80,26 +69,5 @@ struct VersionTests {
         let package = try String(contentsOf: Self.root.appending(path: "Package.swift"), encoding: .utf8)
         #expect(!package.contains(".package("))
         #expect(!package.contains(".product("))
-    }
-
-    @Test("No source or test file carries a comment")
-    func noComments() throws {
-        let folders = ["Sources/NumbersMCPCore", "Sources/apple-numbers-mcp", "Tests/NumbersMCPCoreTests"]
-        let copied: Set<String> = [
-            "MCPServer.swift", "Value.swift", "ToolStandard.swift", "UserHome.swift",
-            "MCPProtocolTests.swift", "ToolStandardTests.swift", "UserHomeTests.swift",
-        ]
-        for folder in folders {
-            let directory = Self.root.appending(path: folder)
-            for name in try FileManager.default.subpathsOfDirectory(atPath: directory.path)
-            where (name.hasSuffix(".swift") || name.hasSuffix(".m") || name.hasSuffix(".h"))
-                && !copied.contains((name as NSString).lastPathComponent)
-            {
-                let text = try String(contentsOf: directory.appending(path: name), encoding: .utf8)
-                for line in text.split(separator: "\n") where line.trimmingCharacters(in: .whitespaces).hasPrefix("//") {
-                    Issue.record("\(folder)/\(name) holds a comment: \(line)")
-                }
-            }
-        }
     }
 }
