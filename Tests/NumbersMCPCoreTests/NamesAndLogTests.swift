@@ -51,7 +51,7 @@ struct NamesAndLogTests {
     }
 
     private func tools(_ connection: FakeNumbersConnection, files: any FileInspector = FakeFiles()) -> NumbersTools {
-        NumbersTools(store: storeOf(connection), files: files, access: AccessFolders(home: "/Users/user"), timeout: .seconds(5))
+        NumbersTools(store: storeOf(connection), files: files, folders: ChosenFolders(paths: ["/Users/user/Downloads"], canWrite: true), timeout: .seconds(5))
     }
 
     private func run(
@@ -191,7 +191,23 @@ struct NamesAndLogTests {
         #expect(changes(fake).isEmpty && !fake.events.contains { $0.eventID == "save" || $0.eventID == "odoc" })
     }
 
-    @Test("A destination outside ~/Downloads is refused before any event, and a source outside the four folders too")
+    @Test("A link inside a chosen folder that leads out of it is refused, and the status shows the chosen folders")
+    func linkOut() async throws {
+        let root = FileManager.default.temporaryDirectory.appending(path: "numbers-folders-\(UUID().uuidString)")
+        let work = root.appending(path: "Work")
+        try FileManager.default.createDirectory(at: work, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        try Data("invented".utf8).write(to: root.appending(path: "Out.numbers"))
+        try FileManager.default.createSymbolicLink(at: work.appending(path: "In.numbers"), withDestinationURL: root.appending(path: "Out.numbers"))
+        let folders = ChosenFolders(paths: [work.resolvingSymlinksInPath().path], canWrite: true)
+        let tools = NumbersTools(store: storeOf(connection().0), files: LocalFileInspector(), folders: folders, timeout: .seconds(5))
+        let opened = await tools.handle(ToolCall(name: "numbers_open_document", arguments: ["file": .string(work.appending(path: "In.numbers").path)]))
+        #expect(opened.failure == "ToolError.outsideChosenFolders" && opened.text.contains("numbers_choose_folder"), "\(opened.text)")
+        let status = await tools.handle(ToolCall(name: "numbers_status"))
+        #expect(status.text.contains("numbers_choose_folder") && status.text.contains("Work"))
+    }
+
+    @Test("A destination or a source outside the chosen folders is refused before any event, and the refusal names the tool that chooses one")
     func foldersPassedOn() async {
         let (fake, _) = connection()
         let files = FakeFiles()
@@ -205,9 +221,9 @@ struct NamesAndLogTests {
         let image = await run(tools, "numbers_create_item", ["id": "DOC-1", "sheet": 2, "class": "image", "file": "/Users/user/Elsewhere/A.numbers"])
         let media = await run(tools, "numbers_update_item", ["id": "DOC-1", "sheet": 2, "class": "movie", "index": 1, "fileName": "/Users/user/Elsewhere/A.numbers", "expected_name": "Budget", "confirm": true])
         for result in [save, export, open, template, image, media] {
-            #expect(result.failure == "ToolError.folderNotPassedOn", "\(result.text)")
+            #expect(result.failure == "ToolError.outsideChosenFolders", "\(result.text)")
         }
-        #expect(save.text.contains("~/Downloads") && open.text.contains("~/Code") && save.text.contains("Nothing was sent to Numbers"))
+        #expect(save.text.contains("numbers_choose_folder") && open.text.contains("numbers_choose_folder") && save.text.contains("nothing was sent to Numbers"))
         #expect(changes(fake).isEmpty)
     }
 
@@ -217,7 +233,7 @@ struct NamesAndLogTests {
         fake.fail("expo \(document)", EventFailure(number: 6, message: nil))
         let files = FakeFiles()
         let export = await run(tools(fake, files: files), "numbers_export_document", ["id": "DOC-1", "to": "/Users/user/Downloads/A.pdf", "as": "PDF"])
-        #expect(export.failure == "ToolError.numbersCouldNotWrite" && export.text.contains("alert") && export.text.contains("~/Downloads"), "\(export.text)")
+        #expect(export.failure == "ToolError.numbersCouldNotWrite" && export.text.contains("alert") && export.text.contains("chosen folder"), "\(export.text)")
     }
 
     @Test("A password is in no line of the log, and the log of a refused delete holds the name that was expected")
