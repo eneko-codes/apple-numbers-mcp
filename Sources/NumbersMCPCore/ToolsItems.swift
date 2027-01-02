@@ -41,7 +41,7 @@ extension NumbersTools {
 
     private func mediaFile(_ arguments: Arguments, _ name: String) throws -> String? {
         guard let path = try arguments.path(name) else { return nil }
-        try requireReadableFolder(path, argument: name)
+        try requireChosenFolder(path, argument: name)
         guard try files.state(atPath: path) != nil else {
             throw ToolError.badArgument(name: name, reason: "no file is at \"\(ToolStandard.echo(path))\"")
         }
@@ -106,7 +106,7 @@ extension NumbersTools {
             guard kind == .image else {
                 throw ToolError.badArgument(name: "file", reason: "only an image takes a source file")
             }
-            try requireReadableFolder(file, argument: "file")
+            try requireChosenFolder(file, argument: "file")
             guard try files.state(atPath: file) != nil else {
                 throw ToolError.badArgument(name: "file", reason: "no file is at \"\(ToolStandard.echo(file))\"")
             }

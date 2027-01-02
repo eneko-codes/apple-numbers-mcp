@@ -82,7 +82,7 @@ extension NumbersTools {
         var request: [String: Value] = [:]
         if let template { request["templateId"] = .string(template) }
         if let file {
-            try requireReadableFolder(file, argument: "withData")
+            try requireChosenFolder(file, argument: "withData")
             guard try files.state(atPath: file) != nil else {
                 throw ToolError.badArgument(name: "withData", reason: "no file is at \"\(ToolStandard.echo(file))\"")
             }
@@ -97,7 +97,7 @@ extension NumbersTools {
 
     func openDocument(_ arguments: Arguments) async throws -> Reply {
         let file = try arguments.requiredPath("file")
-        try requireReadableFolder(file, argument: "file")
+        try requireChosenFolder(file, argument: "file")
         guard try files.state(atPath: file) != nil else {
             throw ToolError.badArgument(name: "file", reason: "no file is at \"\(ToolStandard.echo(file))\"")
         }
@@ -152,7 +152,7 @@ extension NumbersTools {
                 held, before: try samePath(held, currentFile) ? before : nil, changeRequired: modified && !settled)
             return reply(saved, notices: notices)
         }
-        try requireNewFileInDownloads(requested, argument: "in")
+        try requireChosenFolder(requested, argument: "in")
         guard (requested as NSString).pathExtension.lowercased() == "numbers" else {
             throw ToolError.badArgument(name: "in", reason: "a path ending in .numbers was expected, got \"\(ToolStandard.echo(requested))\"")
         }
@@ -211,7 +211,7 @@ extension NumbersTools {
     func exportDocument(_ arguments: Arguments) async throws -> Reply {
         var request = try documentAddress(arguments, expecting: nil)
         let destination = try arguments.requiredPath("to", forNewFile: true)
-        try requireNewFileInDownloads(destination, argument: "to")
+        try requireChosenFolder(destination, argument: "to")
         let format = try arguments.requiredChoice("as", among: ToolCatalog.exportFormats)
         let expected = ToolCatalog.exportExtensions[format] ?? ""
         guard (destination as NSString).pathExtension.lowercased() == expected else {

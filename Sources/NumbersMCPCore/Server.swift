@@ -3,7 +3,7 @@ import Foundation
 public enum NumbersMCPServer {
 
     public static let name = "apple-numbers-mcp"
-    public static let version = "2.1.0"
+    public static let version = "3.1.0"
 
     public static func run(store: (any NumbersStore)? = nil) async {
         let store = store ?? EventNumbersStore()
@@ -14,6 +14,6 @@ public enum NumbersMCPServer {
     public static func handler(tools: NumbersTools, log: @escaping @Sendable (String) -> Void) -> MCPHandler {
         MCPHandler(
             name: name, version: version,
-            catalog: ToolCatalog.all(), tools: tools, log: log)
+            catalog: ToolCatalog.all(), tools: FolderChoosing(tools, server: name), log: log)
     }
 }
